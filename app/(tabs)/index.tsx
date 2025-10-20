@@ -1,98 +1,276 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import CalorieRing from '@/components/CalorieRing';
+import MealCard from '@/components/MealCard';
+import WeeklyChart from '@/components/WeeklyChart';
+import { Colors } from '@/constants/colors';
+import { useAuth } from '@/contexts/AuthContext';
+import { useWeeklyData } from '@/hooks/useWeeklyData';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import React, { useEffect } from 'react';
+import {
+    ActivityIndicator,
+    Alert,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from 'react-native';
+import Animated, {
+    useAnimatedStyle,
+    useSharedValue,
+    withDelay,
+    withSpring,
+    withTiming,
+} from 'react-native-reanimated';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function DashboardScreen() {
+  const { data, isLoading, error, refetch, isRefreshing } = useWeeklyData();
+  const { logout } = useAuth();
 
-export default function HomeScreen() {
+  // Animation values
+  const screenOpacity = useSharedValue(0);
+  const headerTranslateY = useSharedValue(-20);
+  const calorieRingScale = useSharedValue(0.8);
+  const chartOpacity = useSharedValue(0);
+  const mealsOpacity = useSharedValue(0);
+
+  // Entrance animations
+  useEffect(() => {
+    if (!isLoading && data) {
+      screenOpacity.value = withTiming(1, { duration: 300 });
+      headerTranslateY.value = withSpring(0, { duration: 400 });
+      calorieRingScale.value = withSpring(1, { duration: 500 });
+      chartOpacity.value = withDelay(200, withTiming(1, { duration: 400 }));
+      mealsOpacity.value = withDelay(400, withTiming(1, { duration: 400 }));
+    }
+  }, [isLoading, data, screenOpacity, headerTranslateY, calorieRingScale, chartOpacity, mealsOpacity]);
+
+  const handleRefresh = () => {
+    refetch();
+  };
+
+  const handleLogout = () => {
+    Alert.alert(
+      'Log Out',
+      'Are you sure you want to log out?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Log Out',
+          style: 'destructive',
+          onPress: logout,
+        },
+      ]
+    );
+  };
+
+  // Animated styles
+  const screenAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: screenOpacity.value,
+  }));
+
+  const headerAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: headerTranslateY.value }],
+  }));
+
+  const calorieRingAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: calorieRingScale.value }],
+  }));
+
+  const chartAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: chartOpacity.value,
+  }));
+
+  const mealsAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: mealsOpacity.value,
+  }));
+
+  if (isLoading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={Colors.primary[500]} />
+          <Text style={styles.loadingText}>Loading your data...</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>Failed to load data</Text>
+          <Text style={styles.errorSubtext}>Please try again later</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <Animated.View style={[styles.container, screenAnimatedStyle]}>
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView
+          style={styles.scrollView}
+          refreshControl={
+            <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
+          }
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.content}>
+            {/* Header */}
+            <Animated.View style={[styles.header, headerAnimatedStyle]}>
+              <View style={styles.headerContent}>
+                <View>
+                  <Text style={styles.greeting}>Good morning</Text>
+                  <Text style={styles.date}>{new Date().toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    month: 'long', 
+                    day: 'numeric' 
+                  })}</Text>
+                </View>
+                <View style={styles.headerButtons}>
+                  <TouchableOpacity 
+                    style={styles.headerButton} 
+                    onPress={() => router.push('/settings')}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="settings-outline" size={24} color={Colors.text.secondary} />
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={styles.headerButton} 
+                    onPress={handleLogout}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="log-out-outline" size={24} color={Colors.text.secondary} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </Animated.View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+            {/* Calorie Progress Ring */}
+            <Animated.View style={[styles.calorieSection, calorieRingAnimatedStyle]}>
+              <CalorieRing
+                current={data?.currentCalories || 0}
+                target={data?.targetCalories || 2000}
+              />
+            </Animated.View>
+
+            {/* Weekly Chart */}
+            {data?.dailyCalories && data?.labels && (
+              <Animated.View style={chartAnimatedStyle}>
+                <WeeklyChart
+                  data={data.dailyCalories}
+                  labels={data.labels}
+                />
+              </Animated.View>
+            )}
+
+            {/* Meals Section */}
+            <Animated.View style={[styles.mealsSection, mealsAnimatedStyle]}>
+              <Text style={styles.sectionTitle}>Today&apos;s Meals</Text>
+              {data?.meals?.map((meal) => (
+                <MealCard
+                  key={meal.id}
+                  mealType={meal.mealType}
+                  time={meal.time}
+                  calories={meal.calories}
+                  items={meal.items}
+                />
+              ))}
+            </Animated.View>
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background.primary,
   },
-  stepContainer: {
-    gap: 8,
+  safeArea: {
+    flex: 1,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 16,
+    fontSize: 16,
+    color: Colors.text.secondary,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  errorText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: Colors.text.primary,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  errorSubtext: {
+    fontSize: 14,
+    color: Colors.text.secondary,
+  },
+  header: {
+    marginBottom: 32,
+  },
+  headerContent: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  greeting: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: Colors.text.primary,
+    marginBottom: 4,
+  },
+  date: {
+    fontSize: 16,
+    color: Colors.text.secondary,
+    fontWeight: '400',
+  },
+  headerButtons: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  headerButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: Colors.background.secondary,
+  },
+  calorieSection: {
+    alignItems: 'center',
+    marginBottom: 32,
+  },
+  mealsSection: {
+    marginBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: Colors.text.primary,
+    marginBottom: 16,
   },
 });

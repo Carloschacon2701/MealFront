@@ -1,50 +1,109 @@
-# Welcome to your Expo app 👋
+# MealFront - Calorie Tracking App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A minimalist calorie tracking app built with React Native, Expo, and React Query, featuring a Cal.ai-inspired design.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Ultra-minimalist Design**: Clean, high-contrast interface with ample whitespace
+- **React Query Integration**: Efficient data fetching and state management
+- **Food Analysis**: Camera-based food recognition (placeholder implementation)
+- **Calorie Tracking**: Daily progress visualization with circular progress ring
+- **Weekly Analytics**: Chart-based insights and progress tracking
+- **Meal Logging**: Clean meal cards with nutritional information
 
+## Tech Stack
+
+- **React Native** with **Expo**
+- **TypeScript** for type safety
+- **React Query** (@tanstack/react-query) for data management
+- **React Navigation** for navigation
+- **React Native Chart Kit** for data visualization
+- **Expo Vector Icons** for iconography
+- **React Native SVG** for custom components
+
+## Project Structure
+
+```
+app/
+├── (tabs)/
+│   ├── index.tsx          # Dashboard screen with React Query
+│   ├── explore.tsx        # Analytics screen
+│   └── _layout.tsx        # Tab navigation layout
+├── login.tsx              # Authentication screen
+├── signup.tsx             # Registration screen
+├── food-analyzer.tsx      # Food analysis screen
+└── _layout.tsx            # Root layout with QueryClient
+
+components/
+├── CalorieRing.tsx        # Circular progress component
+├── MealCard.tsx           # Meal display component
+├── WeeklyChart.tsx        # Chart visualization
+└── CustomTabBar.tsx       # Custom tab bar with FAB
+
+hooks/
+└── useWeeklyData.ts       # React Query hook for data fetching
+```
+
+## Key Features Implemented
+
+### 1. React Query Integration
+- Custom `useWeeklyData` hook for data fetching
+- Loading and error states
+- Automatic refetching and caching
+- Pull-to-refresh functionality
+
+### 2. Minimalist UI Components
+- **CalorieRing**: SVG-based circular progress indicator
+- **MealCard**: Clean meal display with icons and nutritional info
+- **WeeklyChart**: Flat, minimalist chart visualization
+- **CustomTabBar**: Floating action button for food analysis
+
+### 3. Navigation Structure
+- Custom tab bar with central floating action button
+- Authentication flow (Login/Signup)
+- Food analyzer modal-style screen
+- Dashboard and Analytics tabs
+
+### 4. Data Visualization
+- Weekly calorie intake charts
+- Daily progress tracking
+- Statistical insights and trends
+- Clean, flat design aesthetic
+
+## Getting Started
+
+1. Install dependencies:
    ```bash
    npm install
    ```
 
-2. Start the app
-
+2. Start the development server:
    ```bash
-   npx expo start
+   npm start
    ```
 
-In the output, you'll find options to open the app in a
+3. Run on your preferred platform:
+   ```bash
+   npm run ios     # iOS Simulator
+   npm run android # Android Emulator
+   npm run web     # Web browser
+   ```
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Design Philosophy
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+The app follows a strict minimalist design approach inspired by Cal.ai:
 
-## Get a fresh project
+- **Color Palette**: Black, White, and subtle grays only
+- **Typography**: Bold, clean fonts with clear hierarchy
+- **Spacing**: Generous whitespace for breathing room
+- **Interactions**: Subtle, purposeful animations
+- **Data Display**: Clean charts and progress indicators
 
-When you're ready, run:
+## Future Enhancements
 
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- Real camera integration for food analysis
+- Backend API integration
+- User authentication system
+- Data persistence
+- Push notifications
+- Advanced analytics and insights
